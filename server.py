@@ -1,3 +1,4 @@
+import asyncio
 import requests
 import streamlit as st
 from src.core.config import OLLAMA_BASE_URL, GENERATION_MODEL, EMBEDDING_MODEL
@@ -77,9 +78,11 @@ if user_message := st.chat_input("Enter your message..."):
     # Generate & Render assistant response
     with st.chat_message("assistant"):
         with st.spinner("Analyzing context and generating response..."):
-            response = pipeline.handle_message(
-                user_id=user_id, 
-                user_message=user_message
+            response = asyncio.run(
+                pipeline.handle_message(
+                    user_id=st.session_state.current_user,
+                    user_message=user_message
+                )
             )
             st.markdown(response)
             

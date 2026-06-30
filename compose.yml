@@ -26,10 +26,10 @@ services:
                 condition: service_healthy
         entrypoint: >
             sh -c "
-            echo 'Pulling generation model (mistral:latest)...';
-            ollama pull mistral:latest;
-            echo '\nPulling embedding model (qwen3-embedding:4b)...';
-            ollama pull qwen3-embedding:4b;
+            echo 'Pulling generation model (llama3:8b)...';
+            ollama pull llama3:8b;
+            echo '\nPulling embedding model (nomic-embed-text)...';
+            ollama pull nomic-embed-text;
             echo '\nAll models successfully pulled!';
             "
 
