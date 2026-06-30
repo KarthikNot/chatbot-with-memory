@@ -2,6 +2,7 @@ import asyncio
 from langchain_core.prompts import ChatPromptTemplate
 from src.core.models import single_instance_models
 from src.core.logger import logger
+from src.core.config import MAX_DISTANCE, MEMORY_RETRIEVAL_TOP_K
 from src.core.schema import IntentRoute
 from src.components.memory_manager import MemoryManager
 from concurrent.futures import ThreadPoolExecutor
@@ -47,14 +48,14 @@ class ChatPipeline:
                     query_vector = single_instance_models.ollama_embedding_model.embed_query(user_message)
                     return single_instance_models.chroma_collection.query(
                         query_embeddings=[query_vector],
-                        n_results=5,
+                        n_results=MEMORY_RETRIEVAL_TOP_K,
                         where={"user_id": user_id}
                     )
                 
                 search_results = await asyncio.to_thread(_sync_vector_search)
                 docs = search_results.get("documents", [[]])[0] if search_results else []
                 dists = search_results.get("distances", [[]])[0] if search_results else []
-                extracted_memories = [doc for doc, dist in zip(docs, dists) if dist < 1.35]
+                extracted_memories = [doc for doc, dist in zip(docs, dists) if dist < MAX_DISTANCE]
 
             if any(q in user_message.lower() for q in ["know about me", "who am i", "where do i work"]):
                 extracted_memories = await self.memory_manager.get_memories(user_id)
